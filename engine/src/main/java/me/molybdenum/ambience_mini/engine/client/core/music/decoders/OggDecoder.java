@@ -4,6 +4,8 @@ import me.molybdenum.ambience_mini.deps.jcraft.jorbis.Comment;
 import me.molybdenum.ambience_mini.deps.jcraft.jorbis.Info;
 import me.molybdenum.ambience_mini.deps.jcraft.jorbis.JOrbisException;
 import me.molybdenum.ambience_mini.deps.jcraft.jorbis.VorbisFile;
+import me.molybdenum.ambience_mini.engine.client.core.music.player.Channel;
+import me.molybdenum.ambience_mini.engine.client.core.music.player.LocalChannel;
 import me.molybdenum.ambience_mini.engine.client.core.music.player.MusicInstance;
 import me.molybdenum.ambience_mini.engine.shared.core.music.Music;
 import me.molybdenum.ambience_mini.engine.shared.core.music.info.MusicInfo;
@@ -21,6 +23,7 @@ import java.nio.ByteBuffer;
 
 public class OggDecoder extends AmDecoder
 {
+    public static final String FILE_TYPE = "ogg";
     private static final int SAMPLES_IN_MINI_BUFFER = 2_000; // Not a lot, no, but VorbisFile only reads at most 4096 bytes
     private static final int SAMPLES_IN_BUFFER = 200_000;
 
@@ -62,6 +65,11 @@ public class OggDecoder extends AmDecoder
                 : stream;
     }
 
+
+    @Override
+    public Channel createChannel() {
+        return new LocalChannel(this);
+    }
 
     @Override
     public AudioFormat getFormat() {

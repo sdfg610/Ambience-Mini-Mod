@@ -5,6 +5,7 @@ import me.molybdenum.ambience_mini.engine.client.core.music.player.MusicInstance
 import me.molybdenum.ambience_mini.engine.client.core.music.player.MusicPlayer;
 import me.molybdenum.ambience_mini.engine.client.core.music.player.PlayState;
 import me.molybdenum.ambience_mini.engine.client.core.setup.BaseKeyBindings;
+import me.molybdenum.ambience_mini.engine.client.core.state.VolumeSource;
 import me.molybdenum.ambience_mini.engine.shared.AmLang;
 import me.molybdenum.ambience_mini.engine.shared.core.music.info.MusicInfoCache;
 import me.molybdenum.ambience_mini.engine.shared.jobs.JobCenter;
@@ -93,7 +94,7 @@ public class MusicEngine
         });
 
         VolumeState.registerVolumeListener(musicCycleJob::updateVolume);
-        musicCycleJob.updateVolume();
+        musicCycleJob.updateVolume(VolumeSource.MASTER);
     }
 
 
@@ -260,10 +261,12 @@ public class MusicEngine
         }
 
 
-        public void updateVolume() {
-            float musicVolume = VolumeState.getMusicVolume();
-            this.volumeZero = musicVolume < .005f || VolumeState.getMasterVolume() < .005f;
-            musicPlayer.setVolume(volumeZero ? 0f : musicVolume);
+        public void updateVolume(VolumeSource source) {
+            if (source.affectsMusic()) {
+                float musicVolume = VolumeState.getMusicVolume();
+                this.volumeZero = musicVolume < .005f || VolumeState.getMasterVolume() < .005f;
+                musicPlayer.setVolume(volumeZero ? 0f : musicVolume);
+            }
         }
 
         public void selectNewMusic(long delayMillis, Music nextMusic) {

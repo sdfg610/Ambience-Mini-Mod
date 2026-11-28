@@ -1,8 +1,8 @@
 package me.molybdenum.ambience_mini.engine.client.core.music.decoders;
 
+import me.molybdenum.ambience_mini.engine.client.core.music.player.Channel;
 import me.molybdenum.ambience_mini.engine.client.core.music.player.MusicInstance;
 import me.molybdenum.ambience_mini.engine.shared.core.music.info.MusicInfo;
-import me.molybdenum.ambience_mini.engine.shared.utils.Deferred;
 import me.molybdenum.ambience_mini.engine.shared.utils.Pair;
 import org.jetbrains.annotations.Nullable;
 
@@ -52,6 +52,8 @@ public abstract class AmDecoder {
 
     // -----------------------------------------------------------------------------------------------------------------
     // Abstract API
+    public abstract Channel createChannel();
+
     public abstract AudioFormat getFormat();
     @Nullable public abstract ByteBuffer getFrame();
 
@@ -122,15 +124,22 @@ public abstract class AmDecoder {
 
     private static void init() {
         if (isInitialized.compareAndSet(false, true)) {
-            FILETYPE_TO_DECODER.put("mp3", MP3Decoder::new);
-            FILETYPE_TO_DECODER.put("flac", FlacDecoder::new);
-            FILETYPE_TO_DECODER.put("ogg", OggDecoder::new);
-            FILETYPE_TO_DECODER.put("wav", WaveDecoder::new);
-
-            FILETYPE_TO_INFO_READER.put("mp3", MP3Decoder::getMusicInfo);
-            FILETYPE_TO_INFO_READER.put("flac", FlacDecoder::getMusicInfo);
-            FILETYPE_TO_INFO_READER.put("ogg", OggDecoder::getMusicInfo);
-            FILETYPE_TO_INFO_READER.put("wav", WaveDecoder::getMusicInfo);
+            registerDecoder(MP3Decoder.FILE_TYPE, MP3Decoder::new, MP3Decoder::getMusicInfo);
+            registerDecoder(FlacDecoder.FILE_TYPE, FlacDecoder::new, FlacDecoder::getMusicInfo);
+            registerDecoder(OggDecoder.FILE_TYPE, OggDecoder::new, OggDecoder::getMusicInfo);
+            registerDecoder(WaveDecoder.FILE_TYPE, WaveDecoder::new, WaveDecoder::getMusicInfo);
         }
+    }
+
+    public static void registerDecoder(
+            String filetype,
+            Function<MusicInstance, AmDecoder> makeDecoder,
+            Function<MusicInstance, MusicInfo> getMusicInfo
+    ) {
+        init();
+        if (FILETYPE_TO_DECODER.containsKey(filetype))
+            throw new RuntimeException("Tried to register a decoder for filetype '" + filetype + "' twice!");
+        FILETYPE_TO_DECODER.put(filetype, makeDecoder);
+        FILETYPE_TO_INFO_READER.put(filetype, getMusicInfo);
     }
 }

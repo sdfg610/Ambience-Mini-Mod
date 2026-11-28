@@ -1,5 +1,7 @@
 package me.molybdenum.ambience_mini.engine.client.core.music.decoders;
 
+import me.molybdenum.ambience_mini.engine.client.core.music.player.Channel;
+import me.molybdenum.ambience_mini.engine.client.core.music.player.LocalChannel;
 import me.molybdenum.ambience_mini.engine.client.core.music.player.MusicInstance;
 import me.molybdenum.ambience_mini.engine.shared.core.music.Music;
 import me.molybdenum.ambience_mini.engine.shared.core.music.info.MusicInfo;
@@ -23,6 +25,7 @@ import java.util.Arrays;
 
 public class FlacDecoder extends AmDecoder
 {
+    public static final String FILE_TYPE = "flac";
     private static final int BUFFER_SIZE = 400_000;
 
     private final int sampleByteSize;
@@ -96,6 +99,11 @@ public class FlacDecoder extends AmDecoder
         return Arrays.stream(comment.getCommentByName(key)).findFirst().orElse(null);
     }
 
+
+    @Override
+    public Channel createChannel() {
+        return new LocalChannel(this);
+    }
 
     @Override
     public AudioFormat getFormat() {

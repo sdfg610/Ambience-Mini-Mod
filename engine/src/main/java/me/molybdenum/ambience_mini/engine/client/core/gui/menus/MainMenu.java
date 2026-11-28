@@ -19,7 +19,6 @@ import me.molybdenum.ambience_mini.engine.shared.core.music.Music;
 import me.molybdenum.ambience_mini.engine.shared.utils.Utils;
 
 import java.util.List;
-import java.util.function.Function;
 
 public class MainMenu<TPoseStack> extends AmMenu<TPoseStack>
 {
@@ -76,7 +75,7 @@ public class MainMenu<TPoseStack> extends AmMenu<TPoseStack>
         tabPanel = addWidget(new TabPanel(MENU_WIDTH, MENU_HEIGHT));
         tabPanel.backgroundColor = Color.BLACK_128;
 
-        var tabPlayer = tabPanel.createTab("Player");
+        var tabPlayer = tabPanel.createTab("Music player");
         //var tabAreas = tabPanel.createTab("Areas");   // TODO: Area and flags tab. 2.8.1+
         //var tabFlags = tabPanel.createTab("Flags");
         var tabCache = tabPanel.createTab("Server music");

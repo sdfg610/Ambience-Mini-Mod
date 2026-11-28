@@ -100,7 +100,7 @@ public class MusicPlayer
     public List<String> getActiveServerSoundtracks() {
         synchronized (stack) {
             return stack.stream()
-                    .filter(entry -> entry.ifPresent(ch -> ch.music.locatedOnServer(), false))
+                    .filter(entry -> entry.ifPresent(ch -> ch.music().locatedOnServer(), false))
                     .map(entry -> {
                         assert entry.channel != null;
                         return entry.channel.getPath();
@@ -114,7 +114,7 @@ public class MusicPlayer
         synchronized (stack) {
             for (var entry : stack)
                 if (entry.priority == priority)
-                    return entry.ifPresent(ch -> ch.music, null);
+                    return entry.ifPresent(Channel::music, null);
         }
         return null;
     }
@@ -214,7 +214,7 @@ public class MusicPlayer
 
     private Channel createChannel(Music music, float volume) {
         try {
-            Channel channel = new Channel(instantiate.apply(music));
+            Channel channel = instantiate.apply(music).createDecoder().createChannel();
             channel.setVolume(volume);
             return channel;
         } catch (Exception ex) {
@@ -224,7 +224,7 @@ public class MusicPlayer
 
     private void bufferAndResumeAndNotify(Channel channel, boolean doFade) {
         try {
-            var res = musicCache.bufferThis(channel.music);
+            var res = musicCache.bufferThis(channel.music());
             if (res.isFailure())
                 notification.printToChat(res.error);
         } catch (FileNotFoundException ignored) { }

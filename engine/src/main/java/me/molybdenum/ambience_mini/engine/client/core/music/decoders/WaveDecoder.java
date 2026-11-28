@@ -2,6 +2,8 @@ package me.molybdenum.ambience_mini.engine.client.core.music.decoders;
 
 import me.molybdenum.ambience_mini.deps.JavaWavInfo.InfoTypes;
 import me.molybdenum.ambience_mini.deps.JavaWavInfo.WavInfo;
+import me.molybdenum.ambience_mini.engine.client.core.music.player.Channel;
+import me.molybdenum.ambience_mini.engine.client.core.music.player.LocalChannel;
 import me.molybdenum.ambience_mini.engine.client.core.music.player.MusicInstance;
 import me.molybdenum.ambience_mini.engine.shared.core.music.info.MusicInfo;
 import me.molybdenum.ambience_mini.engine.shared.utils.Utils;
@@ -19,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 // Thank you: https://github.com/s4l4x/audio-analysis/blob/master/src/com/badlogic/audio/io/WaveDecoder.java
 public class WaveDecoder extends AmDecoder
 {
+    public static final String FILE_TYPE = "wav";
     private static final int BUFFER_SAMPLE_CAPACITY = 50_000;
 
     private final EndianDataInputStream stream;
@@ -92,6 +95,11 @@ public class WaveDecoder extends AmDecoder
 
 
     @Override
+    public Channel createChannel() {
+        return new LocalChannel(this);
+    }
+
+    @Override
     public AudioFormat getFormat() {
         return new AudioFormat(
                 (float)sampleRate,
@@ -101,6 +109,7 @@ public class WaveDecoder extends AmDecoder
                 false
         );
     }
+
 
     @Override
     public @Nullable ByteBuffer getFrame() {
@@ -160,9 +169,10 @@ public class WaveDecoder extends AmDecoder
                 loopLength = loopLength != null ? null : id3.getTXXXValue("LOOPLENGTH").map(Utils::tryParseLong).orElse(null);
             }
 
+            int sampleSize = (int)(wavInfo.getChannels() * (wavInfo.getBitsPerSample() / 8));
             return new MusicInfo(
                     wavInfo.getInfo(InfoTypes.TRACKTITLE), wavInfo.getInfo(InfoTypes.ARTIST),
-                    (int)wavInfo.getSampleRate(), (int)(wavInfo.getChannels() * (wavInfo.getBitsPerSample() / 8)), wavInfo.getDataSize(),
+                    (int)wavInfo.getSampleRate(), sampleSize, wavInfo.getDataSize() / sampleSize,
                     loopStart, loopEnd, loopLength
             );
         } catch (Exception e) {

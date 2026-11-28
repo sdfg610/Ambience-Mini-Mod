@@ -109,7 +109,7 @@ public abstract class GameStateProviderTemplate extends BaseGameStateProvider
     // Flag properties
     public static final PropertyTemplate P_FLAGS = new PropertyTemplate("flags", new MapT(new StringT(), new StringT()), instance -> instance::getFlags);
 
-    // Server playlists properties
+    // Server properties
     public static final PropertyTemplate P_SERVER_PLAYLISTS = new PropertyTemplate("server_playlists", new MapT(new StringT(), new PlaylistT()), instance -> instance::getServerPlaylists);
 
     public static final PropertyTemplate[] PROPERTIES = new PropertyTemplate[] {

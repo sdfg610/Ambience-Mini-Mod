@@ -4,6 +4,8 @@ import me.molybdenum.ambience_mini.deps.jid3lib.MP3File;
 import me.molybdenum.ambience_mini.deps.jid3lib.id3.AbstractID3v2;
 import me.molybdenum.ambience_mini.deps.jlayer.*;
 import me.molybdenum.ambience_mini.engine.BaseAmbienceMini;
+import me.molybdenum.ambience_mini.engine.client.core.music.player.Channel;
+import me.molybdenum.ambience_mini.engine.client.core.music.player.LocalChannel;
 import me.molybdenum.ambience_mini.engine.client.core.music.player.MusicInstance;
 import me.molybdenum.ambience_mini.engine.shared.core.music.info.MusicInfo;
 import me.molybdenum.ambience_mini.engine.shared.utils.Utils;
@@ -18,6 +20,7 @@ import java.nio.ByteBuffer;
 
 
 public class MP3Decoder extends AmDecoder {
+    public static final String FILE_TYPE = "mp3";
     private static final int BUFFER_SIZE = 200_000; // Double the number measured in bytes since using "short"
 
     private final long bufferMaxSamples;
@@ -60,6 +63,7 @@ public class MP3Decoder extends AmDecoder {
             throw new RuntimeException(e);
         }
     }
+
 
     private InputStream ensureLoopableIfNeeded(InputStream stream, boolean requireMark) {
         return requireMark && !stream.markSupported()
@@ -113,9 +117,15 @@ public class MP3Decoder extends AmDecoder {
 
 
     @Override
+    public Channel createChannel() {
+        return new LocalChannel(this);
+    }
+
+    @Override
     public AudioFormat getFormat() {
         return format;
     }
+
 
     @Override
     public @Nullable ByteBuffer getFrame() {
